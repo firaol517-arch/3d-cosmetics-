@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Nilu admin</title><script src="catalog.js"></script></head><body>
+<meta name="claude:search" content="Admin page for the Nilu concept shop: add products with a photo, edit names and prices, hide items, and export the catalog.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&family=Figtree:wght@400;500;600&display=swap">
+<style>
+:root{--ink:#14161a;--dim:#6b6f76;--line:#dcdcd6;--bg:#f8f8f6;--card:#fff;--ok:#1f7a4d;--bad:#b3261e;color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'Figtree',system-ui,sans-serif;font-size:15px;line-height:1.4}
+.wrap{max-width:760px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right)) 60px max(16px,env(safe-area-inset-left))}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0 14px}
+h1{font-family:'Familjen Grotesk',sans-serif;font-size:28px;margin:0;letter-spacing:-.02em}
+h2{font-family:'Familjen Grotesk',sans-serif;font-size:19px;margin:0 0 10px}
+a.btn,button,.file{font:inherit}
+.btn,button{min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.btn.pri,button.pri{background:var(--ink);color:#fff}
+button.danger{border-color:var(--bad);color:var(--bad)}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:16px}
+.note{color:var(--dim);font-size:13px;margin:0 0 12px}
+label{display:block;font-size:13px;color:var(--dim);margin:10px 0 4px}
+input[type=text],input[type=number],select{width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff;color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;color:var(--ink);font-size:14px}
+.chk input{width:22px;height:22px;accent-color:#14161a}
+.prev{display:grid;place-items:center;height:200px;border:1px dashed var(--line);border-radius:12px;margin:10px 0;background:
+ conic-gradient(#eee 25%,#fff 0 50%,#eee 0 75%,#fff 0) 0 0/16px 16px}
+.prev img{max-width:90%;max-height:180px;object-fit:contain}
+.row{display:grid;grid-template-columns:64px 1fr;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row img{width:64px;height:64px;object-fit:contain;background:#f1f1ee;border-radius:10px}
+.row .f{display:grid;grid-template-columns:1fr 92px 110px;gap:8px}
+.row .acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.row.off{opacity:.55}
+.tag{font-size:12px;color:var(--dim);margin-top:4px}
+textarea{width:100%;min-height:120px;font:12px/1.4 ui-monospace,Menlo,monospace;border:1px solid var(--line);border-radius:10px;padding:10px}
+.msg{min-height:22px;font-size:14px;margin:6px 0}
+.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+@media (max-width:520px){.two{grid-template-columns:1fr}.row .f{grid-template-columns:1fr 1fr}.row .f input.nm{grid-column:1/-1}}
+</style>
+<div class="wrap">
+<header><h1>Nilu admin</h1><a class="btn" href="index.html">Back to shop</a></header>
+
+<div class="card">
+ <h2>Add a product</h2>
+ <p class="note">Saved in this browser and shown in the shop right away. To show it to every visitor, export the catalog below and add it to the site.</p>
+ <label for="nm">Name</label><input type="text" id="nm" maxlength="40" placeholder="Rose water toner" autocomplete="off">
+ <div class="two">
+  <div><label for="ty">Type</label><select id="ty"><option>Single</option><option>Set</option></select></div>
+  <div><label for="pr">Price (ETB)</label><input type="number" id="pr" inputmode="numeric" min="1" step="1" placeholder="1500"></div>
+ </div>
+ <label for="ph">Photo</label><input type="file" id="ph" accept="image/*">
+ <label class="chk"><input type="checkbox" id="rm" checked><span>Remove a plain light background</span></label>
+ <div class="prev" id="prev"><span class="note" style="margin:0">Preview appears here</span></div>
+ <div class="msg" id="addmsg" role="status"></div>
+ <button class="pri" id="add" type="button">Add product</button>
+</div>
+
+<div class="card">
+ <h2>Products</h2>
+ <p class="note">Change a name, type or price and it saves automatically. Hide removes an item from the shop; Show brings it back.</p>
+ <div id="list"></div>
+</div>
+
+<div class="card">
+ <h2>Publish to every visitor</h2>
+ <p class="note">1. Copy the code below. 2. Save it as <b>catalog.js</b> next to index.html in the site folder. 3. Deploy. Visitors then see this catalog; each browser's own edits still win on that browser.</p>
+ <textarea id="code" readonly aria-label="catalog.js code"></textarea>
+ <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">
+  <button class="pri" id="copy" type="button">Copy code</button>
+  <button id="dl" type="button">Download catalog.js</button>
+  <button class="danger" id="reset" type="button">Reset all changes</button>
+ </div>
+ <div class="msg" id="pubmsg" role="status"></div>
+</div>
+</div>
+<script>
+(function(){
+'use strict';
+var $=function(s){return document.querySelector(s)};
+var BASE=[
+ ['skinset','Everyday skin set','Set',5400],['podium','Cream duo on plinth','Set',4600],['duo','Toner and serum duo','Set',3900],
+ ['miniclear','Clear prep mist','Single',1300],['pump','Green pump serum','Single',2400],['jarA','Day cream jar','Single',1800],
+ ['jarB','Night cream jar','Single',2100],['makeup','Makeup bag set','Set',6200],['rose','Rose plinth trio','Set',4800],
+ ['goldoil','Gold beauty oil','Single',2900],['aqua','Aqua dropper serum','Single',2600]
+];
+var KEY='nilu_catalog_v1',cat={extra:[],edits:{}},cutImg=null;
+function load(){var b=null;try{b=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+ if(!b&&window.NILU_CATALOG)b=window.NILU_CATALOG;
+ if(b&&typeof b==='object')cat={extra:Array.isArray(b.extra)?b.extra:[],edits:b.edits&&typeof b.edits==='object'?b.edits:{}}}
+var memOnly=false;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(cat))}catch(e){memOnly=true;say('#pubmsg','Browser storage is blocked here, so changes last only until you close this page. Export the catalog to keep them.','bad')}code()}
+function say(sel,t,c){var e=$(sel);e.textContent=t;e.className='msg '+(c||'')}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function code(){$('#code').value='window.NILU_CATALOG='+JSON.stringify(cat)+';'}
+
+/* ---------- list ---------- */
+function rowHtml(id,name,type,price,img,hidden,custom){
+ return '<div class="row'+(hidden?' off':'')+'" data-id="'+esc(id)+'"><img src="'+esc(img)+'" alt="">'
+ +'<div><div class="f"><input class="nm" type="text" data-k="n" value="'+esc(name)+'" maxlength="40" aria-label="Name">'
+ +'<input type="number" data-k="p" value="'+price+'" min="1" step="1" inputmode="numeric" aria-label="Price in ETB">'
+ +'<select data-k="t" aria-label="Type"><option'+(type==='Single'?' selected':'')+'>Single</option><option'+(type==='Set'?' selected':'')+'>Set</option></select></div>'
+ +'<div class="acts"><button type="button" data-a="hide">'+(hidden?'Show':'Hide')+'</button>'+(custom?'<button type="button" class="danger" data-a="del">Delete</button>':'<button type="button" data-a="undo">Undo changes</button>')+'</div>'
+ +'<div class="tag">'+(custom?'Added by you':'Demo product')+'</div></div></div>'}
+function render(){
+ var h='';
+ BASE.forEach(function(b){var e=cat.edits[b[0]]||{};h+=rowHtml(b[0],e.n||b[1],e.t||b[2],e.p>0?e.p:b[3],'img/'+b[0]+'.webp',!!e.hidden,false)});
+ cat.extra.forEach(function(x){var e=cat.edits[x.id]||{};h+=rowHtml(x.id,e.n||x.n,e.t||x.t,e.p>0?e.p:x.p,x.img,!!e.hidden,true)});
+ $('#list').innerHTML=h;code();
+}
+$('#list').addEventListener('change',function(ev){
+ var t=ev.target,row=t.closest('.row');if(!row||!t.dataset.k)return;
+ var id=row.dataset.id,e=cat.edits[id]=cat.edits[id]||{},k=t.dataset.k;
+ if(k==='p'){var v=Math.round(Number(t.value));if(!(v>0)){t.value='';delete e.p}else e.p=v}
+ else e[k]=String(t.value).trim().slice(0,40)||undefined;
+ save();
+});
+$('#list').addEventListener('click',function(ev){
+ var b=ev.target.closest('button[data-a]');if(!b)return;
+ var row=b.closest('.row'),id=row.dataset.id,e=cat.edits[id]=cat.edits[id]||{};
+ if(b.dataset.a==='hide'){e.hidden=!e.hidden}
+ else if(b.dataset.a==='undo'){delete cat.edits[id]}
+ else if(b.dataset.a==='del'){if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Tap again to delete';return}cat.extra=cat.extra.filter(function(x){return x.id!==id});delete cat.edits[id]}
+ save();render();
+});
+
+/* ---------- photo: resize, optional background removal ---------- */
+function fileToCanvas(file,cb){
+ var url=URL.createObjectURL(file),im=new Image();
+ im.onload=function(){
+  var m=640,s=Math.min(1,m/Math.max(im.width,im.height)),w=Math.max(1,Math.round(im.width*s)),h=Math.max(1,Math.round(im.height*s));
+  var c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);URL.revokeObjectURL(url);cb(c)};
+ im.onerror=function(){URL.revokeObjectURL(url);cb(null)};im.src=url}
+function removeBg(c){
+ var w=c.width,h=c.height,ctx=c.getContext('2d'),d=ctx.getImageData(0,0,w,h),a=d.data;
+ function px(x,y){var i=(y*w+x)*4;return [a[i],a[i+1],a[i+2],a[i+3]]}
+ var cs=[px(0,0),px(w-1,0),px(0,h-1),px(w-1,h-1)],bg=[0,0,0];
+ cs.forEach(function(p){bg[0]+=p[0]/4;bg[1]+=p[1]/4;bg[2]+=p[2]/4});
+ var spread=0;cs.forEach(function(p){spread=Math.max(spread,Math.abs(p[0]-bg[0])+Math.abs(p[1]-bg[1])+Math.abs(p[2]-bg[2]))});
+ if(spread>60||(bg[0]+bg[1]+bg[2])/3<150)return false;           /* background is not plain and light */
+ var tol=46,seen=new Uint8Array(w*h),q=new Int32Array(w*h),qh=0,qt=0;
+ function near(i){var j=i*4;return Math.abs(a[j]-bg[0])+Math.abs(a[j+1]-bg[1])+Math.abs(a[j+2]-bg[2])<tol}
+ function push(x,y){var i=y*w+x;if(seen[i]||!near(i))return;seen[i]=1;q[qt++]=i}
+ for(var x=0;x<w;x++){push(x,0);push(x,h-1)}for(var y=0;y<h;y++){push(0,y);push(w-1,y)}
+ while(qh<qt){var i=q[qh++],x=i%w,y=(i-x)/w;if(x>0)push(x-1,y);if(x<w-1)push(x+1,y);if(y>0)push(x,y-1);if(y<h-1)push(x,y+1)}
+ var cleared=0;for(var i2=0;i2<w*h;i2++)if(seen[i2]){a[i2*4+3]=0;cleared++}
+ /* soften the one-pixel edge */
+ for(var y2=1;y2<h-1;y2++)for(var x2=1;x2<w-1;x2++){var k=y2*w+x2;if(seen[k])continue;
+  if(seen[k-1]||seen[k+1]||seen[k-w]||seen[k+w])a[k*4+3]=140}
+ if(cleared<w*h*.05)return false;
+ ctx.putImageData(d,0,0);return true}
+function trim(c){
+ var w=c.width,h=c.height,d=c.getContext('2d').getImageData(0,0,w,h).data,x0=w,y0=h,x1=0,y1=0;
+ for(var y=0;y<h;y++)for(var x=0;x<w;x++)if(d[(y*w+x)*4+3]>20){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+ if(x1<=x0||y1<=y0)return c;var pad=6;x0=Math.max(0,x0-pad);y0=Math.max(0,y0-pad);x1=Math.min(w-1,x1+pad);y1=Math.min(h-1,y1+pad);
+ var o=document.createElement('canvas');o.width=x1-x0+1;o.height=y1-y0+1;o.getContext('2d').drawImage(c,x0,y0,o.width,o.height,0,0,o.width,o.height);return o}
+function build(){
+ var f=$('#ph').files[0];cutImg=null;
+ if(!f){$('#prev').innerHTML='<span class="note" style="margin:0">Preview appears here</span>';return}
+ fileToCanvas(f,function(c){
+  if(!c){say('#addmsg','This file is not an image the browser can open. Try a JPG or PNG.','bad');return}
+  var note='';
+  if($('#rm').checked){if(removeBg(c)){c=trim(c);note='Background removed.'}else note='Background was not plain and light, so the photo is kept as it is.'}
+  var url=c.toDataURL('image/webp',.85);if(url.indexOf('image/webp')<0)url=c.toDataURL('image/png');
+  cutImg=url;$('#prev').innerHTML='<img alt="Preview" src="'+url+'">';say('#addmsg',note,'ok')})}
+$('#ph').addEventListener('change',build);$('#rm').addEventListener('change',build);
+$('#add').addEventListener('click',function(){
+ var n=$('#nm').value.trim(),p=Math.round(Number($('#pr').value));
+ if(!n){say('#addmsg','Enter a name.','bad');$('#nm').focus();return}
+ if(!(p>0)){say('#addmsg','Enter a price in ETB.','bad');$('#pr').focus();return}
+ if(!cutImg){say('#addmsg','Choose a photo first.','bad');return}
+ if(cat.extra.length>=14){say('#addmsg','The demo holds up to 14 added products. Delete one first.','bad');return}
+ cat.extra.push({id:'x'+Date.now().toString(36),n:n.slice(0,40),t:$('#ty').value,p:p,img:cutImg});
+ save();render();$('#nm').value='';$('#pr').value='';$('#ph').value='';cutImg=null;
+ $('#prev').innerHTML='<span class="note" style="margin:0">Preview appears here</span>';
+ say('#addmsg','Added. Open the shop to see it.','ok')});
+
+/* ---------- publish ---------- */
+$('#copy').addEventListener('click',function(){
+ var t=$('#code').value;
+ function fb(){$('#code').focus();$('#code').select();try{document.execCommand('copy');say('#pubmsg','Copied.','ok')}catch(e){say('#pubmsg','Select the text and copy it.','bad')}}
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){say('#pubmsg','Copied.','ok')},fb);else fb()});
+$('#dl').addEventListener('click',function(){
+ try{var u=URL.createObjectURL(new Blob([$('#code').value],{type:'text/javascript'})),a=document.createElement('a');a.href=u;a.download='catalog.js';document.body.appendChild(a);a.click();a.remove();say('#pubmsg','If nothing downloaded, use Copy code instead.','')}
+ catch(e){say('#pubmsg','Download is not available here. Use Copy code.','bad')}});
+$('#reset').addEventListener('click',function(){
+ var rb=$('#reset');if(!rb.dataset.sure){rb.dataset.sure='1';rb.textContent='Tap again to reset everything';setTimeout(function(){delete rb.dataset.sure;rb.textContent='Reset all changes'},4000);return}delete rb.dataset.sure;rb.textContent='Reset all changes';
+ cat={extra:[],edits:{}};try{localStorage.removeItem(KEY)}catch(e){}render();say('#pubmsg','Reset.','ok')});
+load();render();
+})();
+</script>
+
+</body></html>

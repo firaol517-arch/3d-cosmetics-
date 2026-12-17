@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Nilu beauty stage</title></head><body>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Nilu beauty stage</title><script src="catalog.js"></script></head><body>
 <meta name="claude:search" content="Interactive concept website for a fictional beauty brand called Nilu. Cut-out skincare and makeup photos float at different depths over a clean white stage; switch between Float, Shelf, Focus and Routine views, filter, open a product up close, and build a receipt-style order slip with quantities. English, mobile friendly, placeholder photos and sample prices.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -115,7 +115,7 @@ button:focus-visible,input:focus-visible,.item:focus-visible{outline:2px solid v
       <button class="cta" type="button" id="fadd"></button>
     </div>
     <nav class="modes" id="modes" aria-label="Views"></nav>
-    <div class="demo">Concept demo. Photos are placeholders and show third-party labels; prices are marked samples.</div>
+    <div class="demo">Concept demo. Photos are placeholders and show third-party labels; prices are marked samples. <a href="admin.html" style="color:inherit;display:inline-block;padding:14px 10px;margin:-14px 0">Admin</a></div>
   </footer>
 </div>
 
@@ -161,7 +161,26 @@ var ITEMS=[
  {id:'capA',n:'',t:'deco',k:.55,p:0},
  {id:'capB',n:'',t:'deco',k:.5,p:0}
 ];
+var FL0=null,FP0=null;
+/* ---------- catalog: admin edits (this browser) over catalog.js (shared) ---------- */
+var CAT={extra:[],edits:{}};
+function readCat(){var a=window.NILU_CATALOG,b=null;try{b=JSON.parse(localStorage.getItem('nilu_catalog_v1')||'null')}catch(e){}
+ var src=b||a;if(src&&typeof src==='object'){CAT={extra:Array.isArray(src.extra)?src.extra:[],edits:src.edits&&typeof src.edits==='object'?src.edits:{}}}}
+readCat();
+(function(){
+ var base=ITEMS.filter(function(it){return it.t!=='deco'}),deco=ITEMS.filter(function(it){return it.t==='deco'});
+ var out=[];
+ base.forEach(function(it){var e=CAT.edits[it.id]||{};if(e.hidden)return;
+  var n={id:it.id,n:e.n||it.n,t:e.t==='Set'||e.t==='Single'?e.t:it.t,k:it.k,p:e.p>0?Math.round(e.p):it.p,real:e.p>0,base:true};out.push(n)});
+ CAT.extra.forEach(function(x,j){if(!x||!x.id||!x.img)return;var e=CAT.edits[x.id]||{};if(e.hidden)return;
+  out.push({id:x.id,n:String(e.n||x.n||'New product').slice(0,40),t:(e.t||x.t)==='Set'?'Set':'Single',k:1,p:Math.round(e.p>0?e.p:x.p)||0,real:(e.p>0?e.p:x.p)>0,img:x.img,extraIdx:j})});
+ ITEMS=out.concat(deco);
+})();
 var ROUTINE=['miniclear','aqua','jarA'],STEPS=['Prep','Treat','Seal'];
+(function(){var ok=ITEMS.filter(function(it){return it.t!=='deco'}).map(function(it){return it.id});
+ ROUTINE=ROUTINE.map(function(id,i){return ok.indexOf(id)>=0?id:ok.filter(function(o){return ROUTINE.indexOf(o)<0})[i]||ok[i]}).filter(Boolean)})();
+function srcOf(it){return it.img||'img/'+it.id+'.webp'}
+function priceOn(it){return sample||it.real}
 var idx={};ITEMS.forEach(function(it,i){idx[it.id]=i});
 var PROD=ITEMS.map(function(it,i){return it.t==='deco'?-1:i}).filter(function(i){return i>=0});
 var MODES=[
@@ -173,11 +192,16 @@ var MODES=[
 var FL=[[.10,.30,.6,-4],[.28,.70,.8,3],[.30,.25,.5,6],[.47,.58,.9,-6],[.52,.20,1,4],[.66,.78,.55,-9],[.73,.34,.8,7],[.90,.30,.7,-5],[.89,.74,.6,6],[.17,.52,.9,-3],[.62,.50,.45,9],[.05,.84,.3,20],[.40,.91,.3,-18]];
 var FP=[[.22,.11,.6,-4],[.74,.12,.8,4],[.47,.26,.5,5],[.14,.37,.9,-6],[.80,.40,1,4],[.46,.53,.55,-7],[.20,.65,.8,6],[.76,.65,.7,-5],[.48,.81,.9,3],[.14,.89,.6,-4],[.84,.89,.45,8],[.90,.25,.3,20],[.62,.95,.3,-18]];
 
-var mode='float',sel=3,filter='all',bag={},sample=false;
+(function(){var nb=ITEMS.filter(function(it){return it.t!=='deco'}).length;
+ function ext(A){var b=A.slice(0,11),d=A.slice(11);var out=b.slice(0,Math.min(nb,11));
+  for(var j=out.length;j<nb;j++){var q=j-11;out.push([.12+((q*.29+.07)%.78),.2+((q*.37+.11)%.62),.45+((q%4)*.15),((q%5)-2)*3])}
+  return out.concat(d)}
+ FL=ext(FL);FP=ext(FP)})();
+var mode='float',sel=0,filter='all',bag={},sample=false;
 var stage=$('#stage'),topEl=$('#top'),botEl=$('#bottom');
 var els=ITEMS.map(function(it,i){
  var b=document.createElement('button');b.type='button';b.className='item'+(it.t==='deco'?' deco':'');
- var im=document.createElement('img');im.src='img/'+it.id+'.webp';im.alt=it.n?it.n+' (placeholder photo)':'';im.draggable=false;im.decoding='async';b.appendChild(im);
+ var im=document.createElement('img');im.src=srcOf(it);im.alt=it.n?it.n+' (placeholder photo)':'';im.draggable=false;im.decoding='async';b.appendChild(im);
  if(it.t==='deco'){b.setAttribute('aria-hidden','true');b.tabIndex=-1}else{b.setAttribute('aria-label',it.n);b.addEventListener('click',function(){sel=i;if(mode==='float'||mode==='shelf')setMode('focus');else render()})}
  stage.appendChild(b);return b;
 });
@@ -207,7 +231,7 @@ function layout(){
    var k=vis.indexOf(i);
    if(k>=0){var c=k%cols,r=Math.floor(k/cols);
     var cnt=Math.min(cols,n-r*cols),x0=(aw-cnt*cw)/2;
-    put(i,x0+(c+.5)*cw,top0+r*chh+(chh-50)/2,sz,.75,0,1,0,'<b>'+it.n+'</b><span>'+(sample?money(it.p):'[price]')+'</span>')}
+    put(i,x0+(c+.5)*cw,top0+r*chh+(chh-50)/2,sz,.75,0,1,0,'<b>'+it.n+'</b><span>'+(priceOn(it)?money(it.p):'[price]')+'</span>')}
    else{var q=fl[i],p=rel(q[0],q[1]);put(i,p[0],p[1],S0*.5,.2,q[3],0,3)}
   });
  }else if(mode==='focus'){
@@ -280,7 +304,7 @@ function render(){
  if(mode==='focus'){
   var it=ITEMS[sel],q=bag[it.id]||0;
   $('#arrows').style.display='flex';$('#fnm').textContent=it.n;
-  $('#fmt').textContent=it.t+' · '+(sample?money(it.p):'[price to confirm]')+' · placeholder photo';
+  $('#fmt').textContent=it.t+' · '+(priceOn(it)?money(it.p):'[price to confirm]')+(it.img?'':' · placeholder photo');
   $('#fadd').className='cta'+(q?' on':'');$('#fadd').textContent=q?'Added ('+q+') · Add another':'Add to slip';
  }else if(mode==='routine'){
   var all=ROUTINE.every(function(id){return bag[id]});
@@ -294,19 +318,19 @@ function render(){
 function renderSlip(){
  var ids=Object.keys(bag),rows=$('#rows');
  if(!ids.length)rows.innerHTML='<li class="empty">Your slip is empty. Open a piece and choose “Add to slip”.</li>';
- else rows.innerHTML=ids.map(function(id){var it=ITEMS[idx[id]],q=bag[id];return '<li class="row"><img src="img/'+id+'.webp" alt=""><div><div class="t">'+it.n+'</div><div class="p">'+(sample?money(it.p)+' each':'[price]')+'</div></div><div class="qty"><button type="button" data-q="-1" data-id="'+id+'" aria-label="Fewer '+it.n+'">&minus;</button><output>'+q+'</output><button type="button" data-q="1" data-id="'+id+'" aria-label="More '+it.n+'">+</button></div></li>'}).join('');
- var sub=ids.reduce(function(a,id){return a+ITEMS[idx[id]].p*bag[id]},0),disc=sample&&ids.length>=3?Math.round(sub*.1):0;
- var h='<div>Subtotal</div><div style="text-align:right">'+(sample?money(sub):'[total]')+'</div>';
+ else rows.innerHTML=ids.map(function(id){var it=ITEMS[idx[id]],q=bag[id];return '<li class="row"><img src="'+srcOf(it)+'" alt=""><div><div class="t">'+it.n+'</div><div class="p">'+(priceOn(it)?money(it.p)+' each':'[price]')+'</div></div><div class="qty"><button type="button" data-q="-1" data-id="'+id+'" aria-label="Fewer '+it.n+'">&minus;</button><output>'+q+'</output><button type="button" data-q="1" data-id="'+id+'" aria-label="More '+it.n+'">+</button></div></li>'}).join('');
+ var allOn=ids.length>0&&ids.every(function(id){return priceOn(ITEMS[idx[id]])});var sub=ids.reduce(function(a,id){return a+ITEMS[idx[id]].p*bag[id]},0),disc=sample&&ids.length>=3?Math.round(sub*.1):0;
+ var h='<div>Subtotal</div><div style="text-align:right">'+(allOn?money(sub):'[total]')+'</div>';
  if(sample&&disc)h+='<div>Bundle discount (sample)</div><div style="text-align:right">&minus;'+money(disc)+'</div>';
- h+='<div class="tot">Total</div><div class="tot" style="text-align:right">'+(sample?money(sub-disc):'[total]')+'</div>';
- $('#sum').innerHTML=h;$('#stamp').hidden=!sample;
+ h+='<div class="tot">Total</div><div class="tot" style="text-align:right">'+(allOn?money(sub-disc):'[total]')+'</div>';
+ $('#sum').innerHTML=h;$('#stamp').hidden=!(sample&&ids.some(function(id){return !ITEMS[idx[id]].real}));
  var seed=ids.join('')+'7',bars='',x=0;
  for(var j=0;j<60;j++){var w=1+((seed.charCodeAt(j%seed.length)*(j+3))%4);bars+='<rect x="'+x+'" y="0" width="'+w*.9+'" height="46" fill="#14161a"/>';x+=w+1.4;if(x>236)break}
  $('#bar').innerHTML=bars;
 }
 function addQ(id,d){var q=(bag[id]||0)+d;if(q<=0)delete bag[id];else bag[id]=Math.min(q,9)}
 function toast(t){var e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){e.hidden=true},1800)}
-function orderText(){var l=['Hello Nilu, I would like to order:'];Object.keys(bag).forEach(function(id,n){var it=ITEMS[idx[id]];l.push((n+1)+'. '+it.n+' x'+bag[id]+(sample?' — '+money(it.p*bag[id]):''))});return l.join('\n')}
+function orderText(){var l=['Hello Nilu, I would like to order:'];Object.keys(bag).forEach(function(id,n){var it=ITEMS[idx[id]];l.push((n+1)+'. '+it.n+' x'+bag[id]+(priceOn(it)?' — '+money(it.p*bag[id]):''))});return l.join('\n')}
 var lastFocus=null;
 function openSlip(){lastFocus=document.activeElement;$('#scrim').hidden=false;$('#sheet').hidden=false;$('#today').textContent=new Date().toISOString().slice(0,10);$('#closeBtn').focus()}
 function closeSlip(){$('#scrim').hidden=true;$('#sheet').hidden=true;if(lastFocus&&lastFocus.focus)lastFocus.focus()}
