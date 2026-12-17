@@ -115,7 +115,7 @@ button:focus-visible,input:focus-visible,.item:focus-visible{outline:2px solid v
       <button class="cta" type="button" id="fadd"></button>
     </div>
     <nav class="modes" id="modes" aria-label="Views"></nav>
-    <div class="demo">Concept demo. Photos are placeholders and show third-party labels; prices are marked samples. <a href="admin.html" style="color:inherit;display:inline-block;padding:14px 10px;margin:-14px 0">Admin</a></div>
+    <div class="demo">Concept demo. Photos are placeholders and show third-party labels; prices are marked samples.</div>
   </footer>
 </div>
 
@@ -367,6 +367,7 @@ function onTilt(e){if(e.gamma==null)return;tilt=true;lastMove=performance.now();
 function askTilt(){if(askedTilt)return;askedTilt=true;try{if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==='function'){DeviceOrientationEvent.requestPermission().then(function(s){if(s==='granted')window.addEventListener('deviceorientation',onTilt)}).catch(function(){})}else if(window.DeviceOrientationEvent){window.addEventListener('deviceorientation',onTilt)}}catch(e){}}
 window.addEventListener('pointerdown',askTilt,{once:true});
 window.addEventListener('pointermove',function(e){lastMove=performance.now();ptr.tx=clamp((e.clientX/W-.5)*2,-1,1);ptr.ty=clamp((e.clientY/H-.5)*2,-1,1)});
+var bt=[],bn=$('.brand');if(bn)bn.addEventListener('click',function(){var n=Date.now();bt=bt.filter(function(x){return n-x<2500});bt.push(n);if(bt.length>=5){bt=[];location.href='admin.html'}});
 var sx=null;
 window.addEventListener('pointerdown',function(e){sx=e.target.closest('.top,.bottom,.sheet')?null:e.clientX});
 window.addEventListener('pointerup',function(e){if(sx!==null&&mode==='focus'&&Math.abs(e.clientX-sx)>60)step(e.clientX<sx?1:-1);sx=null});
