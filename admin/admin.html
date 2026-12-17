@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Nilu admin</title><meta name="robots" content="noindex,nofollow"><script src="catalog.js"></script></head><body>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Nilu admin</title><meta name="robots" content="noindex,nofollow"><script src="../public/catalog.js"></script></head><body>
 <meta name="claude:search" content="Admin page for the Nilu concept shop: add products with a photo, edit names and prices, hide items, and export the catalog.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -41,7 +41,7 @@ textarea{width:100%;min-height:120px;font:12px/1.4 ui-monospace,Menlo,monospace;
 @media (max-width:520px){.two{grid-template-columns:1fr}.row .f{grid-template-columns:1fr 1fr}.row .f input.nm{grid-column:1/-1}}
 </style>
 <div class="wrap">
-<header><h1>Nilu admin</h1><a class="btn" href="index.html">Back to shop</a></header>
+<header><h1>Nilu admin</h1><a class="btn" href="../public/index.html">Back to shop</a></header>
 
 <div class="card">
  <h2>Add a product</h2>
@@ -106,7 +106,7 @@ function rowHtml(id,name,type,price,img,hidden,custom){
  +'<div class="tag">'+(custom?'Added by you':'Demo product')+'</div></div></div>'}
 function render(){
  var h='';
- BASE.forEach(function(b){var e=cat.edits[b[0]]||{};h+=rowHtml(b[0],e.n||b[1],e.t||b[2],e.p>0?e.p:b[3],'img/'+b[0]+'.webp',!!e.hidden,false)});
+ BASE.forEach(function(b){var e=cat.edits[b[0]]||{};h+=rowHtml(b[0],e.n||b[1],e.t||b[2],e.p>0?e.p:b[3],'../public/img/'+b[0]+'.webp',!!e.hidden,false)});
  cat.extra.forEach(function(x){var e=cat.edits[x.id]||{};h+=rowHtml(x.id,e.n||x.n,e.t||x.t,e.p>0?e.p:x.p,x.img,!!e.hidden,true)});
  $('#list').innerHTML=h;code();
 }
