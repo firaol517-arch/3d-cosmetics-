@@ -21,3 +21,7 @@ Run it: open `index.html` in a browser, or deploy the folder as a static site (f
 3. Commit and push. The deployed shop shows the new catalog.
 
 Admin edits made on your computer are saved in that browser only; `catalog.js` is what the public sees. For a login-protected admin shared across devices, a backend (for example Supabase) is needed.
+
+## Liza Herbs concept (`public/liza/`)
+
+Bilingual (Amharic and English) concept site for Liza Herbs, using the client's product photos. Deployed at `/liza`. Prices are `[price]` unless "Preview with sample prices" is switched on; sample prices are not real. The Amharic copy should be reviewed by a native speaker before it is shown to the client.
